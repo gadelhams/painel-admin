@@ -72,9 +72,9 @@ Parte do [mapa de módulos](../mapa.md); gerado, não edite.
 - `politica.js` — Porta da política da orquestração. Contrato, vigília e prontidão moram nos módulos ao lado.
 - `preavaliacao-gate.js` — Pré-checagem só-leitura do gate. A marcação mora em registro-gate.js.
 - `processo-cli.js` — Um processo filho: sem shell, grupo morto no tempo, saída capada e log em disco.
+- `processo-vivo.js` — "Ainda é o mesmo processo?" para registros em disco que guardam um pid (trava da orquestração, agendador): boot do kernel e início do processo pelo /proc. Não grava nem decide quem segura o quê.
 - `prontidao-despacho.js` — Pode despachar esta carta. Marcar gate continua em prontidao-gate.js.
 - `prontidao-gate.js` — Pode marcar este gate. Não autoriza despacho.
 - `prontidao.js` — Os dois julgamentos da carta. Quem importa daqui recebe as mesmas funções.
 - `protocolo-gate.js` — Texto GATE/v1: valida a proposta, codifica o comentário e lê a evidência (recibo endurecido: J54, J74).
 - `protocolo-handoff.js` — Texto HANDOFF: valida a entrada, codifica o comentário (v2) e lê o card (v1 legado e v2).
-- `protocolo-perfil.js` — Leitura do texto PERFIL-IA/v1 legado. Não grava: desde a F2 da frota (29/10/2026) o perfil por carta não vincula nada.

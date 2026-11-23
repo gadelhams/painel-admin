@@ -19,11 +19,11 @@ cada mecanismo está em [`arquitetura.md`](arquitetura.md); o estado, em
 - [`mapa/http.md`](mapa/http.md) — `http/`
 - [`mapa/memoria.md`](mapa/memoria.md) — `memoria/`
 - [`mapa/motor.md`](mapa/motor.md) — `motor/`
-- [`mapa/orquestrador-1.md`](mapa/orquestrador-1.md) — `orquestrador/` (`agendador-instancia.js` a `protocolo-perfil.js`)
-- [`mapa/orquestrador-2.md`](mapa/orquestrador-2.md) — `orquestrador/` (`recibo-gate.js` a `zelador.js`)
+- [`mapa/orquestrador-1.md`](mapa/orquestrador-1.md) — `orquestrador/` (`agendador-instancia.js` a `protocolo-handoff.js`)
+- [`mapa/orquestrador-2.md`](mapa/orquestrador-2.md) — `orquestrador/` (`protocolo-perfil.js` a `zelador.js`)
 - [`mapa/plane.md`](mapa/plane.md) — `plane/`
 - [`mapa/publico-1.md`](mapa/publico-1.md) — `publico/`, `publico/c3po/`, `publico/hangar/`
 - [`mapa/publico-2.md`](mapa/publico-2.md) — `publico/orquestracao/`
 - [`mapa/scripts.md`](mapa/scripts.md) — `scripts/`
-- [`mapa/test-1.md`](mapa/test-1.md) — `test/` (`acoes.test.js` a `zelador-job.test.js`)
-- [`mapa/test-2.md`](mapa/test-2.md) — `test/` (`zelador-simulacao.test.js` a `zelador.test.js`), `test/fixtures/`, `test/fixtures/canal-legado/`, `test/fixtures/executor-cli/`, `test/fixtures/frota/`, `test/fixtures/zelador/`
+- [`mapa/test-1.md`](mapa/test-1.md) — `test/` (`acoes.test.js` a `zelador-correcao-job.test.js`)
+- [`mapa/test-2.md`](mapa/test-2.md) — `test/` (`zelador-correcao-pecas.test.js` a `zelador.test.js`), `test/fixtures/`, `test/fixtures/canal-legado/`, `test/fixtures/executor-cli/`, `test/fixtures/frota/`, `test/fixtures/zelador/`

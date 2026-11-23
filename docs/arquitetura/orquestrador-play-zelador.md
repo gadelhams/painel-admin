@@ -16,9 +16,21 @@ Parte da [arquitetura do painel](../arquitetura.md) (índice e adjudicação; os
   renomeia cada `vigilia/<id>.json` para `.migrado-<data>`, anota e não liga nada; o
   `vigilia/<id>.jsonl` fica, porque é a fonte do teto diário.
 - **Agendador** (`agendador-instancia.js`): vigília e zelador só agendam com `ORQ_AGENDADOR=true` (só
-  na unit, `operacao.md`) e com o pid deste processo em `agendador.json`, conferido a cada volta;
-  pid vivo de outro recusa, pid morto ou arquivo ilegível é tomado sob a trava (J52). Quem não tomou
+  na unit, `operacao.md`) e com este processo em `agendador.json`, conferido a cada volta; dono
+  vivo de outro recusa, dono morto ou arquivo ilegível é tomado sob a trava (J52). Quem não tomou
   no arranque tenta de novo a cada 5 min (`tomarEVigiar`) e liga quando o dono antigo morre.
+  "Vivo" é o mesmo processo, não o mesmo pid (PAINEL-68, 23/11/2026, `processo-vivo.js`, o mesmo
+  critério da trava da orquestração): o arquivo grava o `boot_id`
+  do kernel e o início do processo (campo 22 de `/proc/<pid>/stat`, o mesmo das reservas); outro
+  boot ou outro início é dono morto, e arquivo do formato antigo (só pid) com `desde` mais de
+  10 min antes do boot também. Sem `/proc` legível vale só o pid (falha fechada). Antes disso, o
+  reinício de 17/11 deixou o pid gravado nas mãos do `tailscaled` e o zelador ficou parado seis
+  dias sem aviso fora da nave. Resíduos: arquivo antigo (só pid) de um dono vivo, escrito com o
+  relógio atrasado mais que o uptime + 10 min, seria tomado depois do acerto pelo NTP (só na
+  migração, e a flag mora só na 7777); e quem perde o arquivo depois de tomá-lo não volta a tentar
+  sem reiniciar o serviço (PAINEL-69). Na trava da orquestração fica a corrida anterior à fatia
+  entre julgar a trava órfã e renomeá-la (outro concorrente pode ter acabado de recriá-la), mais
+  provável no arranque depois de um reinício (PAINEL-69).
 - **Job do zelador** (`zelador.js` compõe; `zelador-agendador.js`, `zelador-job.js`,
   `zelador-aplicacao.js`; o gate em `zelador-gate.js`, F4b): a cada `ZELADOR_INTERVALO_MIN`, com a primeira volta 2 min depois do arranque, mas nunca antes de um intervalo depois do último `JOB_INICIO` do diário (PAINEL-61: os 30 min eram a contenção contra reinício em laço e contra a CLI órfã de job interrompido, que vive até 15 min, esta só com intervalo ≥ 15 min, e na unit o KillMode control-group a derruba; a trava e o lease não contêm, porque o processo novo toma os dois), o projeto com play que teve a vez há mais
   tempo (pelo diário) — antes dele, o projeto elegível com PENDENTE e play desligado ou suspenso, num

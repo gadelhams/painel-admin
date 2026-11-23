@@ -4,6 +4,7 @@ Parte do [mapa de módulos](../mapa.md); gerado, não edite.
 
 ## orquestrador/
 
+- `protocolo-perfil.js` — Leitura do texto PERFIL-IA/v1 legado. Não grava: desde a F2 da frota (29/10/2026) o perfil por carta não vincula nada.
 - `recibo-gate.js` — Amarra o recibo GATE/v1 à instância ATUAL da etiqueta pelas atividades da carta (J55). Só leitura; não decide elegibilidade além do recibo.
 - `registro-gate.js` — Marcação do gate no card. A pré-checagem só-leitura mora em preavaliacao-gate.js.
 - `relacoes-formais.js` — Relações formais do Plane: blocked_by, start_after e finish_after. Não lê o texto da carta.

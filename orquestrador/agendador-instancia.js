@@ -2,26 +2,33 @@
 //
 // J52 (parecer de 31/10/2026): o smoke na 7787 usa o mesmo diretório de estado e o mesmo
 // `.env`; com dois processos haveria dois agendadores. A flag mora só na unit systemd
-// (`docs/operacao.md`), e mesmo com ela o arquivo `agendador.json` decide: pid vivo de outro
-// processo recusa; pid morto ou arquivo ilegível é tomado, sob a trava global. A cada volta
+// (`docs/operacao.md`), e mesmo com ela o arquivo `agendador.json` decide: dono vivo de outro
+// processo recusa; dono morto ou arquivo ilegível é tomado, sob a trava global. A cada volta
 // do relógio o dono do arquivo é conferido de novo; se não for este processo, não agenda.
-// Pid reaproveitado por outro programa conta como vivo: falha fechada (ninguém agenda até
-// alguém apagar o arquivo à mão). Quem não tomou no arranque tenta de novo de tempos em tempos
-// (`tomarEVigiar`, B21): o agendador volta sozinho quando o dono antigo morre.
+// Quem não tomou no arranque tenta de novo de tempos em tempos (`tomarEVigiar`, B21): o
+// agendador volta sozinho quando o dono antigo morre.
+//
+// "Vivo" é o MESMO processo, não o mesmo número (PAINEL-68, `processo-vivo.js`): o arquivo grava
+// o boot e o início do processo, e outro boot ou outro início é dono morto.
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { SISTEMA_PROC, marcaDoProcesso, pidVivo as vivo, registroVivo } from './processo-vivo.js';
 
-const vivo = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+export { SISTEMA_PROC };
 
 export class InstanciaAgendador {
-  constructor({ diretorio, comTrava, habilitado, pid = process.pid, processoVivo = vivo, agora = Date.now }) {
+  // `sistema` lê o boot e o início do processo; os testes que injetam só `processoVivo` (sem
+  // sistema) ficam no modo antigo, só pid.
+  constructor({ diretorio, comTrava, habilitado, pid = process.pid, processoVivo = vivo, agora = Date.now,
+    sistema = processoVivo === vivo ? SISTEMA_PROC : null }) {
     this.arquivo = path.join(diretorio, 'agendador.json');
     this.diretorio = diretorio;
     this.comTrava = comTrava;
     this.habilitado = habilitado === true;
     this.pid = pid;
     this.processoVivo = processoVivo;
+    this.sistema = sistema;
     this.agora = agora;
     this.tomada = false;
     this.ultimaTentativa = null;
@@ -65,13 +72,19 @@ export class InstanciaAgendador {
     if (!this.habilitado) return { agenda: false, motivo: 'ORQ_AGENDADOR ausente: esta instância não agenda vigília nem zelador' };
     return this.comTrava(async () => {
       const dono = await this.lerDono();
-      if (dono && !dono.ilegivel && dono.pid !== this.pid && this.processoVivo(dono.pid)) {
+      const boot = this.sistema ? await this.sistema.boot() : { id: null, em: null };
+      const vivoDono = dono && !dono.ilegivel && dono.pid !== this.pid
+        && (this.sistema ? await registroVivo(dono, { gravadoEm: Date.parse(dono.desde ?? ''), sistema: this.sistema, processoVivo: this.processoVivo, boot })
+          : this.processoVivo(dono.pid));
+      if (vivoDono) {
         this.tomada = false;
         return { agenda: false, motivo: `outra instância (pid ${dono.pid}) agenda desde ${dono.desde ?? '?'}` };
       }
       await fs.mkdir(this.diretorio, { recursive: true });
       const temporario = `${this.arquivo}.${randomUUID()}.tmp`;
-      await fs.writeFile(temporario, JSON.stringify({ pid: this.pid, desde: new Date(this.agora()).toISOString() }), { flag: 'wx' });
+      const marca = this.sistema ? await marcaDoProcesso(this.pid, this.sistema, boot) : {};
+      const registro = { pid: this.pid, desde: new Date(this.agora()).toISOString(), ...marca };
+      await fs.writeFile(temporario, JSON.stringify(registro), { flag: 'wx' });
       await fs.rename(temporario, this.arquivo);
       this.tomada = true;
       return { agenda: true, motivo: dono?.ilegivel ? 'arquivo do agendador ilegível foi tomado' : null };

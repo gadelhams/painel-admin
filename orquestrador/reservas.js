@@ -12,6 +12,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { TravaDisco } from './trava.js';
+import { inicioDoPid } from './processo-vivo.js';
 import { UUID } from './uuid.js';
 
 export const DIRETORIO_ESTADO = path.join(os.homedir(), '.local', 'state', 'painel-admin');
@@ -20,14 +21,8 @@ export const QUEM = new Set(['CLAUDE_CODE', 'CODEX', 'HUMANO']);
 // O nome do executável que faz de um processo uma sessão de IA conhecida.
 const CLIS = [['claude', 'CLAUDE_CODE'], ['codex', 'CODEX']];
 
-// Início do processo em ticks desde o boot (campo 22 de /proc/<pid>/stat); null = não existe.
-export async function inicioDoPid(pid, raizProc = '/proc') {
-  if (!Number.isInteger(pid) || pid <= 1) return null;
-  const bruto = await fs.readFile(path.join(raizProc, String(pid), 'stat'), 'utf8').catch(() => null);
-  if (!bruto) return null;
-  const campos = bruto.slice(bruto.lastIndexOf(')') + 2).split(' ');
-  return campos[19] ?? null;
-}
+// Início do processo em ticks desde o boot: mora em processo-vivo.js, a fonte única.
+export { inicioDoPid };
 
 async function paiDe(pid, raizProc) {
   const bruto = await fs.readFile(path.join(raizProc, String(pid), 'stat'), 'utf8').catch(() => null);

@@ -5,6 +5,7 @@ Parte do [mapa de módulos](../mapa.md); gerado, não edite.
 ## test/
 
 - `acoes.test.js` — Fase 3 do C-3PO (PAINEL-2, -3, -4): leituras novas do motor e ações com portão. Nada de ssh real, LLM, Plane ou CLI paga: o ssh é um executor falso; os comandos são `node scripts/*.mjs` num projeto temporário.
+- `agendador-instancia.test.js` — PAINEL-68: o dono do agendador.json é o MESMO processo (boot + início), não só o mesmo pid.
 - `alinhamento.test.js` — Rotina de alinhamento com Plane, git e portão de docs FALSOS. Nada toca a rede nem repositórios reais.
 - `briefings.test.js` — Piloto PAINEL-34 (31/10/2026): o briefing dizia que os únicos comandos eram os do contrato e "não rode comando".
 - `caminhos.test.js`
@@ -52,6 +53,7 @@ Parte do [mapa de módulos](../mapa.md); gerado, não edite.
 - `plane.test.js`
 - `politica-fala.test.js`
 - `portao-borda.test.js` — Portão de entrada da borda (PAINEL-64): pela borda só a sessão do dono lê ou aciona o painel; o loopback segue sem login. Painel MONTADO, HTTP real em porta efêmera, SSO falso.
+- `processo-vivo.test.js` — PAINEL-68: a trava da orquestração (.trava) com o mesmo critério do agendador: dono de outro boot ou com outro início é morto e a trava é recuperada; o mesmo processo segura.
 - `protocolo-ui.test.js`
 - `redirecionamento-c3po.test.js` — Redirecionamentos do chat: /c3po ganha a barra; /severino e /severino/ (nome antigo) vão para /c3po/.
 - `reflexao.test.js` — Reflexão noturna (PAINEL-9) com CLI falsa: aplica com histórico; apagar demais vira pendente; segredo recusa; frota não ok recusa sem chamar a CLI; a segunda execução da mesma data não faz nada; sem insumo sai sem CLI.
@@ -66,5 +68,3 @@ Parte do [mapa de módulos](../mapa.md); gerado, não edite.
 - `voz-xai.test.js`
 - `zelador-agenda-nave.test.js` — PAINEL-61: o que a nave precisa para dizer que o play está ligado mas nada roda — a situação da instância do agendador, o próximo job (com a primeira volta logo após o arranque, contida pelo último job do diário) e o resumo do último job por projeto, com os PRONTA que não viraram gate.
 - `zelador-correcao-job.test.js` — Correção da F3 (varredura pré-aceite de 31/10/2026, B1–B26): cada teste fecha um achado no job do zelador, pelas portas reais, com Plane, CLI, sessões e relógio falsos.
-- `zelador-correcao-pecas.test.js` — Correção da F3 (varredura pré-aceite de 31/10/2026, B6–B28): peças do zelador uma a uma — escritor, trava, sessões, diário, agendador, CLI e o play pela HTTP. Sem rede, sem CLI real.
-- `zelador-job.test.js` — Job do zelador por janela (F3): cada teste fecha um J do parecer de 31/10/2026 com Plane, CLI, sessões e relógio falsos e o git de um repositório temporário.
