@@ -50,7 +50,7 @@ de forma genérica — a estrutura destes arquivos é também dado do produto.
   chamar a API real do LLM, CLI paga ou ssh real em teste; ligar
   `ORQ_EXECUCAO_HABILITADA` sem o "vai" de Astargne para um piloto nomeado.
 - Backlog = projeto **PAINEL** no Plane (`../../PADROES-BACKLOG.md`); todo
-  selo o atualiza na mesma entrega. Projeto novo no catálogo: `projetos.js` +
+  selo atualiza o Plane e os docs na mesma entrega ([saída obrigatória](../../AGENTS.md)). Projeto novo no catálogo: `projetos.js` +
   `../CLAUDE.md` + `../../PORTAS.md` juntos.
 - Commit e push autorizados de vez (24/10/2026) com o aceite
   do orquestrador; deploy só com `validador-deploy` APROVADO. Revise `git status`/`git diff`
