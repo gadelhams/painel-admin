@@ -245,6 +245,10 @@ que tocam o play e a limpeza.
   de verdade (`--tools ""` está no `claude --help` da 2.1.284 como "desliga todas as ferramentas", não
   provado em execução; nem a saída JSON do `claude -p` sem ferramentas); a linha `ORQ_AGENDADOR` não
   foi posta na unit.
+  *Verificado depois (28/11/2026): o zelador roda contra o Plane real desde 01/11 (diário: 210 jobs e
+  45 mudanças aplicadas em 9 naves até 28/11), a CLI dele roda a cada job e devolve o JSON (5 saídas
+  ilegíveis desde 23/11, PAINEL-71), e `ORQ_AGENDADOR=true` está na unit desde 01/11. O `--tools ""`
+  não foi reconferido.*
 
 ## F3 corrigida (31/10/2026)
 
@@ -355,6 +359,9 @@ regra 16, que saiu da linha curta de `invariants.md` para caber).
   contra o Plane de verdade; `ORQ_AGENDADOR` não está na unit; `.orquestrador.json` de CAD, EMU e
   PAINEL é do integrador. O texto da skill `zeladoria-de-cartas` (reserva e lease) e o de
   `ORQUESTRADOR-PROJETOS.md` foram entregues ao integrador, não aplicados.
+  *Verificado depois (28/11/2026): jobs do zelador rodam contra o Plane real desde 01/11 e
+  `ORQ_AGENDADOR=true` está na unit. O gate do zelador e o despacho do Hangar não foram reconferidos; o
+  despacho segue desligado (`ORQ_EXECUCAO_HABILITADA` ausente).*
 - **Resíduos:** fora das máscaras o disco do usuário segue legível (`/tmp`, outros `.env` fora do
   catálogo); as CLIs têm rede; a CLI do zelador não vai ao bwrap.
 
