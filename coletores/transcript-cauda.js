@@ -11,7 +11,8 @@ const LINHAS_MINIMAS = 60;
 // Linha maior que isto é saída com imagem: pulada sem decodificar.
 export const LINHA_MAX = 256 * 1024;
 
-function linhasPequenas(buf, cortada) {
+// `posicoes`, quando dado, recebe o byte absoluto onde cada objeto começa (base = início do buffer).
+function linhasPequenas(buf, cortada, base = 0, posicoes = null) {
   const objetos = [];
   let pos = 0;
   if (cortada) {
@@ -24,6 +25,7 @@ function linhasPequenas(buf, cortada) {
     if (fim > pos && fim - pos <= LINHA_MAX) {
       try {
         objetos.push(JSON.parse(buf.toString('utf8', pos, fim)));
+        posicoes?.push(base + pos);
       } catch {
         // linha ainda sendo escrita pela CLI
       }
@@ -34,6 +36,12 @@ function linhasPequenas(buf, cortada) {
 }
 
 export async function lerCauda(arquivo, bytes = CAUDA_BYTES, teto = CAUDA_TETO) {
+  return (await lerCaudaPosicionada(arquivo, bytes, teto)).objetos;
+}
+
+// A cauda com o byte de início de cada linha: o Cursor não grava horário por linha, e a
+// posição no arquivo é o que distingue linha velha de linha nova entre duas leituras.
+export async function lerCaudaPosicionada(arquivo, bytes = CAUDA_BYTES, teto = CAUDA_TETO) {
   const fd = await fs.open(arquivo, 'r');
   try {
     const { size } = await fd.stat();
@@ -42,8 +50,9 @@ export async function lerCauda(arquivo, bytes = CAUDA_BYTES, teto = CAUDA_TETO) 
       const inicio = Math.max(0, size - janela);
       const buf = Buffer.alloc(size - inicio);
       await fd.read(buf, 0, buf.length, inicio);
-      const objetos = linhasPequenas(buf, inicio > 0);
-      if (objetos.length >= LINHAS_MINIMAS || inicio === 0 || janela >= teto) return objetos;
+      const posicoes = [];
+      const objetos = linhasPequenas(buf, inicio > 0, inicio, posicoes);
+      if (objetos.length >= LINHAS_MINIMAS || inicio === 0 || janela >= teto) return { objetos, posicoes, size };
       janela = Math.min(janela * 2, teto);
     }
   } finally {

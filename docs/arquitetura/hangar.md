@@ -4,7 +4,8 @@ Parte da [arquitetura do painel](../arquitetura.md) (índice e adjudicação; os
 
 Tela de entrada desde 28/10/2026 (plano em `~/.claude/plans/lovely-dancing-hamster.md`,
 estilo holo-3D escolhido pelo dono no mock v7). Mapa fixo: docas no centro (4,
-só naves em trabalho), fábricas de droids ao norte (Claude, Codex, Grok),
+só naves em trabalho), fábricas de droids ao norte (Claude, Codex, Grok, Cursor e
+Outras, para agente que só o Herdr vê),
 Oficina central a leste (acervo compartilhado), pátio do Plane a oeste (uma vaga
 por projeto do catálogo). **Só leitura**, com três exceções por SSO + duas
 ações: a liberação do jogo nativo, o play e o registro da encomenda de nave (abaixo).
@@ -40,12 +41,29 @@ ações: a liberação do jogo nativo, o play e o registro da encomenda de nave 
   `SHA-256` não são carta). Carta por `SIGLA-N` vira UUID no front pelo índice
   reverso `identificadores` da nave (`coletores/hangar.js`). Sub-sessão "guardian" do Codex e qualquer coisa em
   `Exitlag/` ficam fora.
+- **Cursor e Herdr** (PAINEL-70, 28/11/2026). O agente do Cursor roda no worker
+  do IDE (um `node` em `~/.cursor-server`, que é o portão) e grava
+  `~/.cursor/projects/<slug>/agent-transcripts/<id>/<id>.jsonl` **sem horário e
+  sem cwd** por linha: o cwd vem da pasta-slug (`transcript-cursor.js`), a
+  atividade é o mtime (do principal ou de um subagente) e cada linha ganha o
+  mtime da primeira leitura que a viu, pela posição em bytes
+  (`cursor-arquivos.js`; carimbar tudo com o mtime atual faria o front refazer as
+  idas a cada escrita). O Herdr (`coletores/herdr.js`) entra por `herdr api
+  snapshot` (memo de 2 s; servidor parado = `ligado: false`, nunca erro): o
+  agente de um painel casa com a sessão do transcript da mesma IA pelo id
+  (só com a integração do Herdr na CLI) ou pela mesma pasta, e o `working` e o
+  `blocked` dele valem sobre o estado do transcript (`blocked` = aguardando
+  você). Agente sem transcript lido (outra CLI, ou CLI aberta sem prompt) vira
+  droid `herdr:<painel>`, sem ações. Lê só a sessão padrão do Herdr.
 - **Privacidade (regra 5).** O painel abre pelo tailnet e o transcript pode
   ter segredo colado: do transcript só saem nome de ferramenta, caminho
   relativo ao projeto, nome do programa (sem argumento) e a carta (UUID ou
   `SIGLA-N`) —
   nunca prompt, resposta ou argumento (`acoes-sessao.js`; prova em
-  `test/hangar.test.js` com um segredo no prompt e no comando). Título do
+  `test/hangar.test.js` com um segredo no prompt e no comando; Cursor e Herdr em
+  `test/hangar-cursor-herdr.test.js`). Do Herdr só saem painel, nome do agente,
+  estado e pasta reduzida a projeto — título de painel e de terminal, rótulo e
+  `tokens` são texto livre e morrem no coletor. Título do
   Plane passa por `esc()` antes de virar HTML.
 - **Front.** Módulos ES (escopo próprio, sem colidir com os globais dos
   scripts clássicos): `dados.js` (busca), `simulacao.js` (sessão → droid,

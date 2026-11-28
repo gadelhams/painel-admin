@@ -6,8 +6,11 @@ import { suave } from './util.js';
 export const BAIAS = [{ x: -22, z: -19 }, { x: 22, z: -19 }, { x: -22, z: 19 }, { x: 22, z: 19 }].map((b, i) => ({ ...b, i, ocupante: null }));
 export const FABRICAS = [
   { id: 'claude', nome: 'Claude', x: -32, z: -60, cor: '#ff8a5c', ativa: false },
-  { id: 'codex', nome: 'Codex', x: 0, z: -60, cor: '#7cc8dc', ativa: false },
-  { id: 'grok', nome: 'Grok', x: 32, z: -60, cor: '#b28cff', ativa: false },
+  { id: 'codex', nome: 'Codex', x: -8, z: -60, cor: '#7cc8dc', ativa: false },
+  { id: 'grok', nome: 'Grok', x: 16, z: -60, cor: '#b28cff', ativa: false },
+  { id: 'cursor', nome: 'Cursor', x: 40, z: -60, cor: '#e6e1d6', ativa: false },
+  // Agente que só o Herdr vê (gemini, opencode…): o coletor não lê o transcript dele.
+  { id: 'outra', nome: 'Outras', x: 64, z: -60, cor: '#9fae7a', ativa: false },
 ];
 export const fabrica = (id) => FABRICAS.find((f) => f.id === id);
 // Cor por papel da frota (F2, 29/10/2026), nos tons dos tokens --hg-* de tokens.css:

@@ -36,7 +36,8 @@ export function iniciarRotulos(container, clicar) {
   for (const n of H.naves) { rotulosNave(n); for (const b of n.bancada) rotuloItem(n, b); }
   el.berco = rotulo('hg-r-berco', '#f4b446', '+ nova nave', { tipo: 'berco' });
   for (const b of BAIAS) el.livre[b.i] = rotulo('hg-r-livre', '#ac9b81', `doca ${b.i + 1} · livre`, { tipo: 'baia', i: b.i });
-  for (const f of FABRICAS) el.fab.set(f.id, rotulo('hg-r-fab', f.cor, `Fábrica ${f.nome}<small></small>`, { tipo: 'fabrica', id: f.id }));
+  // Só o nome: com cinco fábricas a 24 de distância (PAINEL-70), "Fábrica X" encavala na vista padrão.
+  for (const f of FABRICAS) el.fab.set(f.id, rotulo('hg-r-fab', f.cor, `${f.nome}<small></small>`, { tipo: 'fabrica', id: f.id }));
   for (const d of H.droids) el.droid.set(d.id, rotulo('hg-r-droid', corDroid(d), esc(d.rotulo), { tipo: 'droid', id: d.id }));
   el.oficina = rotulo('hg-r-zona', '#c9a9e8', 'Oficina central <small></small>', { tipo: 'oficina' });
   el.patio = rotulo('hg-r-zona', '#e3a86b', 'Pátio do Plane <small></small>', { tipo: 'patio' });

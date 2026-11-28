@@ -75,32 +75,35 @@ test('Codex: arquivo do apply_patch, programa do cmd, guardian marcado como sub-
   assert.equal(sessaoCodex([{ type: 'session_meta', payload: { source: { subagent: { other: 'guardian' } } } }], { raiz }).subagente, true);
 });
 
-function cenario({ processos = ['claude'], transcripts = () => ({}), reservas = [] } = {}) {
+function cenario({ processos = ['claude'], transcripts = () => ({}), reservas = [], herdr = { ligado: false, agentes: [] } } = {}) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'hangar-'));
   const raiz = path.join(base, 'Work');
   for (const d of ['ProjetosPessoais/alfa/src', 'ProjetosPessoais/licoes-vivas', 'Exitlag/x']) fs.mkdirSync(path.join(raiz, d), { recursive: true });
   fs.writeFileSync(path.join(raiz, 'PADROES-BACKLOG.md'), '');
   processos.forEach((nome, i) => {
     fs.mkdirSync(path.join(base, 'proc', String(100 + i)), { recursive: true });
-    fs.writeFileSync(path.join(base, 'proc', String(100 + i), 'cmdline'), `/opt/bin/${nome}\0--flag\0`);
+    fs.writeFileSync(path.join(base, 'proc', String(100 + i), 'cmdline'), `${nome.includes('/') ? nome : `/opt/bin/${nome}`}\0--flag\0`);
   });
   for (const [nome, linhas] of Object.entries(transcripts(raiz))) {
-    const arq = nome.startsWith('codex/') ? path.join(base, nome) : path.join(base, 'claude', nome);
+    const arq = /^(codex|cursor)\//.test(nome) ? path.join(base, nome) : path.join(base, 'claude', nome);
     fs.mkdirSync(path.dirname(arq), { recursive: true });
     fs.writeFileSync(arq, linhas.map((l) => (typeof l === 'string' ? l : JSON.stringify(l))).join('\n') + '\n');
   }
   return {
     raiz,
+    base,
     // O mtime dos arquivos é o relógio real; `agora` real mantém a janela de 15 min coerente.
     ler: (agora = Date.now()) => lerSessoes({
       raizProc: path.join(base, 'proc'),
       raizClaude: path.join(base, 'claude'),
       raizCodex: path.join(base, 'codex'),
+      raizCursor: path.join(base, 'cursor'),
       raiz,
       projetos: [{ pasta: 'alfa', area: 'ProjetosPessoais', plane: UUID_PRJ, sigla: 'ALFA' }, { pasta: 'beta', area: 'ProjetosPessoais', plane: UUID_BETA, sigla: 'BETA' }],
       acervo: fontesAcervo({ raiz, casa: path.join(base, 'casa') }),
       agora,
       lerReservas: async () => reservas,
+      lerAgentesHerdr: async () => herdr,
     }),
   };
 }
@@ -129,7 +132,7 @@ test('sessão: projeto pelo último arquivo tocado, caminho relativo, acervo vir
   const texto = JSON.stringify({ sessoes, ias });
   assert.ok(!texto.includes(SEGREDO), 'segredo do prompt ou de argumento vazou');
   assert.ok(!texto.includes(c.raiz), 'caminho absoluto vazou');
-  assert.deepEqual(ias.map((i) => [i.id, i.viva]), [['claude', true], ['codex', false], ['grok', false]]);
+  assert.deepEqual(ias.map((i) => [i.id, i.viva]), [['claude', true], ['codex', false], ['grok', false], ['cursor', false], ['outra', false]]);
 });
 
 test('sessão: sem CLI viva não há droid; Exitlag some; parada há 5 min é ociosa; parada há horas some', async () => {

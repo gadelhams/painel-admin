@@ -33,7 +33,8 @@ const frota = { estado: 'ok', versao: 5, hash: 'f'.repeat(64), papeis: { executo
 const agora = () => new Date().toISOString();
 const sessoes = (extra = []) => ({
   em: agora(),
-  ias: [{ id: 'claude', viva: true, sessoes: 1 }, { id: 'codex', viva: false, sessoes: 0 }, { id: 'grok', viva: false, sessoes: 0 }],
+  ias: ['claude', 'codex', 'grok', 'cursor', 'outra'].map((id) => ({ id, viva: id === 'claude' || extra.some((s) => s.ia === id), sessoes: 0 })),
+  herdr: { ligado: extra.some((s) => s.herdr), agentes: extra.filter((s) => s.herdr).length },
   sessoes: [{ id: 'sessao-1', ia: 'claude', projeto: 'alfa', estado: 'trabalhando', desde: agora(), cartao: CARTA,
     acoes: [{ em: agora(), tipo: 'editar', ferramenta: 'Edit', arquivo: 'src/coleta.js' }, { em: agora(), tipo: 'consultar', ferramenta: 'Skill', setor: 'skills', item: 'fecho-de-entrega' }] }, ...extra],
 });
@@ -241,6 +242,33 @@ test('fábrica mostra a frota atual em leitura no popup do C-3PO, sem editar nem
   await expect(page.locator('#hg-holo-corpo select, #hg-holo-corpo input')).toHaveCount(0);
   expect(audit.chamadas.filter((c) => c.metodo !== 'GET')).toEqual([]);
   expect(audit.errosPagina).toEqual([]);
+});
+
+test('PAINEL-70: o Cursor e o agente que só o Herdr vê viram droids; a ficha diz o painel do Herdr; fábrica Outras diz se o Herdr está parado', async ({ page }) => {
+  const cursor = { id: '760c2e59-8a6c-471c-a175-b04c34e91256', ia: 'cursor', projeto: 'alfa', estado: 'aguardando', desde: agora(), cartao: null, reserva: null,
+    acoes: [{ em: agora(), tipo: 'editar', ferramenta: 'StrReplace', arquivo: 'src/a.js' }], herdr: { painel: 'w1:p1', estado: 'blocked' } };
+  const gemini = { id: 'herdr:w2:p1', ia: 'outra', agente: 'gemini', projeto: 'alfa', estado: 'trabalhando', desde: agora(), cartao: null, reserva: null, acoes: [],
+    herdr: { painel: 'w2:p1', estado: 'working' } };
+  const audit = await fixtures(page, { droidsExtra: [cursor, gemini] });
+  await page.goto('/');
+  await expect(page.locator('#hg-droids [data-droid]')).toHaveCount(3);
+  await expect(page.locator(`#hg-droids [data-droid="${cursor.id}"]`)).toContainText('U1');
+  await expect(page.locator('#hg-droids [data-droid="herdr:w2:p1"]')).toContainText('O1');
+  await expect(page.locator('#hg-fabricas [data-fab="cursor"]').locator('xpath=..')).toContainText('1 droid em campo');
+  await page.locator(`#hg-droids [data-droid="${cursor.id}"]`).click();
+  await expect(page.locator('#hg-holo-corpo')).toContainText('painel w1:p1 · bloqueado, pedindo você');
+  await expect(page.locator('#hg-holo-fala')).toContainText('bloqueado no painel w1:p1 do Herdr', { timeout: 15_000 });
+  await page.locator('#hg-droids [data-droid="herdr:w2:p1"]').click();
+  await expect(page.locator('#hg-holo-corpo')).toContainText('gemini');
+  await expect(page.locator('#hg-holo-corpo')).toContainText('só o Herdr o vê');
+  expect(audit.chamadas.filter((c) => c.metodo !== 'GET')).toEqual([]);
+  expect(audit.errosPagina).toEqual([]);
+});
+
+test('PAINEL-70: sem agente no Herdr a fábrica Outras diz "Herdr parado"', async ({ page }) => {
+  await fixtures(page);
+  await page.goto('/');
+  await expect(page.locator('#hg-fabricas [data-fab="outra"]').locator('xpath=..')).toContainText('Herdr parado');
 });
 
 test('popup do C-3PO conversa sobre o objeto clicado: contexto na pergunta, resposta em texto e sessão do /c3po/', async ({ page }) => {

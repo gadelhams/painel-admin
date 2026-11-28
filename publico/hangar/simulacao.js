@@ -7,7 +7,7 @@ import {
 import { aleatorio, bez, calmo, nomeCurto, suave, plural } from './util.js';
 import { falar } from './narrador.js';
 
-const LETRA = { claude: 'C', codex: 'X', grok: 'G' };
+const LETRA = { claude: 'C', codex: 'X', grok: 'G', cursor: 'U', outra: 'O' };
 const letra = (s) => (s.papel === 'zelador' ? 'Z' : LETRA[s.ia] ?? '?');
 const FORA = ['volta', 'desmonte'];
 const sorte = aleatorio(7);

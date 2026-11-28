@@ -1,4 +1,4 @@
-// Sessões de IA vivas na máquina (os droids do Hangar): /proc + cauda dos transcripts. Só leitura; nunca devolve prompt, resposta nem argumento.
+// Sessões de IA vivas na máquina (os droids do Hangar): /proc + cauda dos transcripts + painéis do Herdr. Só leitura; nunca devolve prompt, resposta nem argumento.
 
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -6,16 +6,21 @@ import path from 'node:path';
 import { PROJETOS } from '../projetos.js';
 import { RAIZ } from './caminhos.js';
 import { fontesAcervo, setorDoCaminho } from './acervo.js';
-import { lerCabeca, lerCauda } from './transcript-cauda.js';
+import { lerCabeca, lerCauda, lerCaudaPosicionada } from './transcript-cauda.js';
 import { sessaoClaude } from './transcript-claude.js';
 import { sessaoCodex } from './transcript-codex.js';
+import { sessaoCursor, cwdDoSlug, slugDoCaminho } from './transcript-cursor.js';
+import { transcriptsCursor, carimbar } from './cursor-arquivos.js';
+import { lerHerdr, juntarHerdr } from './herdr.js';
 import { ReservasCarta } from '../orquestrador/reservas.js';
 
 export const JANELA_MS = 15 * 60_000;
 const TRABALHANDO_MS = 30_000;
 const PENSANDO_MS = 2 * 60_000;
 const MAX_ACOES = 12;
-const IAS = ['claude', 'codex', 'grok'];
+const IAS = ['claude', 'codex', 'grok', 'cursor'];
+// Agente que o Herdr reconhece e o painel não lê (gemini, opencode…): droid sem ações, na fábrica "outras".
+const OUTRA = 'outra';
 
 // Qual CLI está viva. Um processo não é uma sessão (o app-server do Codex
 // hospeda várias e o Claude do VS Code abre na pasta-mãe), então isto só serve
@@ -34,6 +39,8 @@ export async function iasVivas(raizProc = '/proc') {
       const nome = path.basename(arg);
       const ia = IAS.find((i) => nome === i || nome.startsWith(`${i}-`));
       if (ia) vivas.add(ia);
+      // O agente do Cursor roda no worker do IDE, que é um `node` dentro de ~/.cursor-server.
+      if (arg.includes('/.cursor-server/')) vivas.add('cursor');
     }
   }));
   return vivas;
@@ -198,11 +205,13 @@ export async function lerSessoes({
   raizProc = '/proc',
   raizClaude = path.join(os.homedir(), '.claude', 'projects'),
   raizCodex = path.join(os.homedir(), '.codex', 'sessions'),
+  raizCursor = path.join(os.homedir(), '.cursor', 'projects'),
   raiz = RAIZ,
   projetos = PROJETOS,
   acervo = fontesAcervo({ raiz }),
   agora = Date.now(),
   lerReservas = async () => (await new ReservasCarta().todas()).filter((r) => r.viva),
+  lerAgentesHerdr = () => lerHerdr(),
 } = {}) {
   const vivas = await iasVivas(raizProc);
   const desde = agora - JANELA_MS;
@@ -213,12 +222,14 @@ export async function lerSessoes({
   // Lista branca do SIGLA-N citado em comando: as siglas do mesmo catálogo que atribui os projetos.
   const siglas = new Set(projetos.map((p) => p.sigla).filter(Boolean));
   const sessoes = [];
+  const cwdDe = new Map();
+  const guardar = (s, cwd) => { sessoes.push(s); cwdDe.set(s, cwd ? path.normalize(cwd) : null); };
 
   if (vivas.has('claude')) {
     for (const f of await recentes(raizClaude, desde, 2)) {
       const bruta = await lerComMemo(f.arquivo, f, async () => sessaoClaude(await lerCauda(f.arquivo), { siglas }));
       const s = projetar(bruta, { ...contexto, ia: 'claude', id: path.basename(f.arquivo, '.jsonl') });
-      if (s) { lembrarCarta(f.arquivo, s); sessoes.push(s); }
+      if (s) { lembrarCarta(f.arquivo, s); guardar(s, bruta.cwd); }
     }
   }
   if (vivas.has('codex')) {
@@ -233,14 +244,38 @@ export async function lerSessoes({
       });
       const id = path.basename(f.arquivo, '.jsonl').match(/[0-9a-f-]{36}$/)?.[0] ?? path.basename(f.arquivo, '.jsonl');
       const s = projetar(bruta, { ...contexto, ia: 'codex', id });
-      if (s) { lembrarCarta(f.arquivo, s); sessoes.push(s); }
+      if (s) { lembrarCarta(f.arquivo, s); guardar(s, bruta.cwd); }
     }
   }
+  if (vivas.has('cursor')) {
+    const exitlag = slugDoCaminho(path.join(raiz, 'Exitlag'));
+    const conhecidos = [raiz, path.join(raiz, 'ProjetosPessoais'), path.join(raiz, 'ProjetosCompartilhados'),
+      ...projetos.map((p) => path.join(raiz, p.area, p.pasta))];
+    for (const f of await transcriptsCursor(raizCursor, desde)) {
+      if (f.slug === exitlag || f.slug.startsWith(`${exitlag}-`)) continue;
+      const bruta = await lerComMemo(f.arquivo, f, async () => {
+        const { objetos, posicoes } = await lerCaudaPosicionada(f.arquivo);
+        const ems = carimbar(f.arquivo, f, posicoes);
+        return sessaoCursor(objetos.map((o, i) => ({ o, em: ems[i] })), { cwd: cwdDoSlug(f.slug, conhecidos), siglas });
+      });
+      // O mtime (do principal ou de um subagente) é o único relógio da sessão; não entra no memo.
+      const s = projetar({ ...bruta, ultimoEm: new Date(f.ultimoMs).toISOString() }, { ...contexto, ia: 'cursor', id: f.id });
+      if (s) { lembrarCarta(f.arquivo, s); guardar(s, bruta.cwd); }
+    }
+  }
+
+  // Herdr parado ou ausente não derruba o Hangar: fica só o que os transcripts mostram.
+  const herdr = await lerAgentesHerdr().catch(() => ({ ligado: false, agentes: [] }));
+  juntarHerdr(sessoes, cwdDe, herdr, { atribuidor, agora, ias: IAS, outra: OUTRA });
 
   sessoes.sort((a, b) => a.ia.localeCompare(b.ia) || a.id.localeCompare(b.id));
   return {
     em: new Date(agora).toISOString(),
-    ias: IAS.map((ia) => ({ id: ia, viva: vivas.has(ia), sessoes: sessoes.filter((s) => s.ia === ia).length })),
+    ias: [...IAS, OUTRA].map((ia) => {
+      const n = sessoes.filter((s) => s.ia === ia).length;
+      return { id: ia, viva: vivas.has(ia) || sessoes.some((s) => s.ia === ia && s.herdr), sessoes: n };
+    }),
+    herdr: { ligado: herdr.ligado, agentes: herdr.agentes.length, ...(herdr.erro ? { erro: herdr.erro } : {}) },
     sessoes,
   };
 }

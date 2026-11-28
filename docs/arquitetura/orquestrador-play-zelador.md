@@ -43,7 +43,8 @@ Parte da [arquitetura do painel](../arquitetura.md) (índice e adjudicação; os
   nenhuma das duas, e a extensão do VS Code renova o cache só de vez em quando: em 02/11/2026, uma
   sessão dela ficou das 11:04 às 19:00 sem renovar. Sem sessão de terminal, o zelador para depois
   de 6 h, e a nave diz o motivo), sem sessão viva tocando o projeto nas
-  últimas 2 h (`coletores/sessoes-estritas.js`, subagentes em `<sessão>/subagents/` incluídos; erro ou
+  últimas 2 h (`coletores/sessoes-estritas.js`: Claude, Codex e, desde 28/11/2026, o Cursor, cujo
+  instante é o mtime e toda ação da cauda conta; subagentes em `<sessão>/subagents/` incluídos; erro ou
   transcript sem instante legível = ocupado) e com os leases tomados (`zelador-lease.js`: global e por
   projeto, `jobId`, TTL 20 min renovado a cada 5, fencing sob a trava antes de cada escrita, ilegível
   = ocupado). No arranque, job sem fim vira `JOB_INTERROMPIDO` e o lease dele é solto. O aviso do play

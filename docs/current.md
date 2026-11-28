@@ -1,4 +1,4 @@
-# painel-admin — estado real (06/11/2026)
+# painel-admin — estado real (28/11/2026)
 
 Só o que vale hoje, medido no Omarchy. Histórico em `historico/`;
 mecanismos em [`arquitetura.md`](arquitetura.md) (um arquivo por mecanismo).
@@ -8,14 +8,16 @@ mecanismos em [`arquitetura.md`](arquitetura.md) (um arquivo por mecanismo).
 - `painel-admin.service` em `127.0.0.1:7777` (`/` e `/c3po/`); do tailnet
   (menos o racknerd), `https://painel.vpn.astargne.com` com o login do dono.
   Backlog do **Plane** (Guest "painel").
-- **Hangar** é a entrada: naves, droids das sessões vivas, C-3PO, Steam por
+- **Hangar** é a entrada: naves, droids das sessões vivas (Claude, Codex,
+  Cursor e painéis do Herdr), C-3PO, Steam por
   nave, com prazo ou até o dono cancelar ([hangar](arquitetura/hangar.md)). Abas: Projetos · Backlog · Decisões ·
   Orquestração · Contas · Chaves · Docs.
 - **Frota** F2–F4 feitas: play por nave, zelador, reserva
   (`scripts/reservar.mjs`), READY TO DEV pelo zelador, despacho do Hangar
   inteiro, CLIs e aceite sob bwrap ([plano](plano-frota-do-hangar.md)).
-  Com `.orquestrador.json`: CAD, CKBL, EMU, PAINEL, PLAYER, SUPER. Play ligado em
-  PAINEL e CAD; a unit tem `ORQ_AGENDADOR=true` (01/11). O PRONTA tira do
+  Com `.orquestrador.json`: CAD, CKBL, EMU, PAINEL, PLAYER, SUPER. Play ligado nas
+  10 naves (27/11); a unit tem `ORQ_AGENDADOR=true` (01/11) e o
+  zelador teto de 100/dia (`zelador.conf`). O PRONTA tira do
   Backlog e declara "Dependências: nenhuma"; o painel veta citação de carta sem
   relação e a prosa o zelador julga (PAINEL-62, [preparo](plano-frota-preparo.md)).
   A nave diz quando o play está ligado mas nada roda e quando sai a próxima
@@ -37,6 +39,6 @@ mecanismos em [`arquitetura.md`](arquitetura.md) (um arquivo por mecanismo).
 
 ## Portão
 
-`npm test` 539 e Playwright 51 (06/11), check-docs com acervo (teto 30 mil
+`npm test` 561 e Playwright 53 (28/11), check-docs com acervo (teto 30 mil
 por doc). Sem linter: o portão monta o painel real com falsos e confere
 mapa, imports e tamanho. `main` no GitHub.

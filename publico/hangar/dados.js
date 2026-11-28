@@ -141,6 +141,7 @@ export async function carregarSessoes() {
     for (const f of FABRICAS) f.ativa = r.ias.find((i) => i.id === f.id)?.viva ?? false;
     H.sessoesEm = Date.now();
     H.zelador = z;
+    H.herdr = r.herdr ?? null;
     const zelador = sessaoDoZelador(z);
     emitir('sessoes', [...r.sessoes.map(comUuid), ...(zelador ? [zelador] : [])]);
   } catch {

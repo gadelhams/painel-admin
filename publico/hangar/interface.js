@@ -165,7 +165,7 @@ export function atualizarPaineis(dt = 0) {
   $('hg-conta-droids').textContent = `${emCampo} em campo`;
   $('hg-fabricas').innerHTML = FABRICAS.map((f) => {
     const k = H.droids.filter((d) => d.ia === f.id && !d.encerrar).length;
-    return `<li style="--cor:${f.cor}"><button type="button" class="hg-link" data-fab="${f.id}"><b>${f.nome}</b></button><span>${f.ativa ? `${k} ${plural(k, 'droid', 'droids')} em campo` : 'offline · sem CLI viva'}</span></li>`;
+    return `<li style="--cor:${f.cor}"><button type="button" class="hg-link" data-fab="${f.id}"><b>${f.nome}</b></button><span>${f.ativa ? `${k} ${plural(k, 'droid', 'droids')} em campo` : f.id === 'outra' ? (H.herdr?.ligado ? 'nenhum agente só no Herdr' : 'Herdr parado') : 'offline · sem CLI viva'}</span></li>`;
   }).join('');
   montarProjetos();
   for (const b of $('hg-projetos').querySelectorAll('[data-proj]')) {
